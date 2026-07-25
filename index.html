@@ -50,6 +50,7 @@ header{display:flex;align-items:center;justify-content:space-between;padding:6px
 .temp{font-size:40px;font-weight:800}
 .temp small{font-size:16px;font-weight:600;color:var(--ink2)}
 .wxMeta{font-size:13px;color:var(--ink2);line-height:1.6}
+.wxMeta .wxSource{color:inherit;text-decoration:underline;text-decoration-color:#c8baa1;text-underline-offset:2px}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .chip{background:#fff3d6;border:2px solid #ffe1a1;border-radius:999px;padding:5px 12px;font-size:13px;font-weight:600;display:flex;align-items:center;gap:5px}
 .chip.wet{background:#e3f2fb;border-color:#bfe3f7}
@@ -683,16 +684,30 @@ function placeHome(){
 
 /* ================= 3. weather ================= */
 let lastWX = null;
-async function loadWeather(){
+let weatherLoading = false, lastWeatherLoad = 0;
+async function loadWeather({silent=false}={}){
+  if(!HOME || weatherLoading) return;
+  weatherLoading = true;
   try{
     const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || "Australia/Melbourne";
-    const apple = await fetch(`/api/weather?lat=${encodeURIComponent(HOME.lat)}&lon=${encodeURIComponent(HOME.lon)}&timezone=${encodeURIComponent(timezone)}`);
-    const d = apple.ok ? await apple.json() : await loadBackupWeather();
+    const [weather, radar] = await Promise.all([
+      fetchWeatherData(timezone),
+      loadRadarObservation(HOME.lat, HOME.lon).catch(()=>null)
+    ]);
+    const d = weather;
+    if(radar) d.radar_observation = radar;
     lastWX = d;
     renderWeather(d);
+    lastWeatherLoad = Date.now();
   }catch(e){
-    $("wxLoading").textContent = "天气加载失败了 😿 刷新试试";
+    if(!silent) $("wxLoading").textContent = "天气加载失败了 😿 刷新试试";
+  }finally{
+    weatherLoading = false;
   }
+}
+async function fetchWeatherData(timezone){
+  const r = await fetch(`/api/weather?lat=${encodeURIComponent(HOME.lat)}&lon=${encodeURIComponent(HOME.lon)}&timezone=${encodeURIComponent(timezone)}`);
+  return r.ok ? r.json() : loadBackupWeather();
 }
 async function loadBackupWeather(){
   const u = `https://api.open-meteo.com/v1/forecast?latitude=${HOME.lat}&longitude=${HOME.lon}` +
@@ -703,17 +718,61 @@ async function loadBackupWeather(){
   const r = await fetch(u);
   if(!r.ok) throw new Error("backup_weather_failed");
   const d = await r.json();
-  const now = Date.now();
   d.source = "open-meteo-backup";
-  d.source_label = "Open-Meteo 临时备用";
   d.rain_observation = {
     kind:"quarter-hour-model",
     current_intensity:null,
     samples:(d.minutely_15?.time||[]).map((time,i)=>({
       time, amount:d.minutely_15.precipitation?.[i] ?? 0
-    })).filter(x=>new Date(x.time).getTime()<=now-15*60000)
+    }))
   };
   return d;
+}
+
+function radarImageData(url, box=5){
+  return new Promise((resolve,reject)=>{
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.onload = ()=>{
+      try{
+        const canvas = document.createElement("canvas");
+        canvas.width = img.naturalWidth; canvas.height = img.naturalHeight;
+        const ctx = canvas.getContext("2d",{willReadFrequently:true});
+        ctx.drawImage(img,0,0);
+        const x=Math.floor(canvas.width/2-box/2), y=Math.floor(canvas.height/2-box/2);
+        resolve(ctx.getImageData(x,y,box,box).data);
+      }catch(e){ reject(e); }
+    };
+    img.onerror = reject;
+    img.src = url;
+  });
+}
+async function loadRadarObservation(lat,lon){
+  const r = await fetch("https://api.rainviewer.com/public/weather-maps.json",{cache:"no-store"});
+  if(!r.ok) throw new Error("radar_metadata_failed");
+  const meta = await r.json();
+  const host = new URL(meta.host);
+  if(!host.hostname.endsWith("rainviewer.com")) throw new Error("radar_host_invalid");
+  const frames = meta.radar?.past || [];
+  if(!frames.length) throw new Error("radar_empty");
+
+  const coverageURL = `${host.origin}/v2/coverage/0/256/7/${lat}/${lon}/0/0_0.png`;
+  const coveragePixels = await radarImageData(coverageURL,3);
+  let covered = 0;
+  for(let i=3;i<coveragePixels.length;i+=4) if(coveragePixels[i] < 128) covered++;
+  if(covered < 5) return {coverage:false,samples:[]};
+
+  const last = frames.length-1;
+  const selected = frames.filter((_,i)=>i>=last-3 || (last-i)%2===0);
+  const samples = (await Promise.all(selected.map(async f=>{
+    try{
+      const url = `${host.origin}${f.path}/256/7/${lat}/${lon}/2/0_0.png`;
+      const signal = LGBWeatherAdvice.radarPixelSignal(await radarImageData(url,5));
+      return {time:new Date(f.time*1000).toISOString(),wet:signal.wet,amount:signal.wet ? .05 : 0,
+        strength:signal.maxAlpha};
+    }catch(e){ return null; }
+  }))).filter(Boolean).sort((a,b)=>new Date(a.time)-new Date(b.time));
+  return {coverage:true,samples,updated_at:samples.at(-1)?.time||null};
 }
 const WMO = {0:["☀️","晴天"],1:["🌤","基本是晴天"],2:["⛅","多云"],3:["☁️","阴天"],45:["🌫","有雾"],48:["🌫","冻雾"],
   51:["🌦","毛毛雨"],53:["🌦","小雨"],55:["🌧","毛毛雨(大)"],56:["🌧","冻雨"],57:["🌧","冻雨"],
@@ -745,47 +804,59 @@ function renderWeather(d){
     if(dh>=-1 && dh<=0 && H.soil_moisture_0_to_1cm) soil = H.soil_moisture_0_to_1cm[i];
   });
   const rainObs = d.rain_observation || {};
-  const observed = (rainObs.samples||[]).map(x=>({
+  const modelCutoff = rainObs.kind==="quarter-hour-model" ? now-15*60000 : now;
+  const modelObserved = (rainObs.samples||[]).map(x=>({
     t:new Date(x.time).getTime(),
     amount:x.amount ?? ((x.intensity ?? 0) * .25),
-    wet:(x.intensity ?? x.amount ?? 0) > .02
-  })).filter(x=>Number.isFinite(x.t) && x.t<=now && x.t>=now-12*3600000);
+    wet:x.wet ?? ((x.intensity ?? x.amount ?? 0) > .02)
+  })).filter(x=>Number.isFinite(x.t) && x.t<=modelCutoff && x.t>=now-12*3600000);
+  const radar = d.radar_observation || {};
+  const radarObserved = (radar.samples||[]).map(x=>({
+    t:new Date(x.time).getTime(), amount:x.amount ?? 0, wet:!!x.wet
+  })).filter(x=>Number.isFinite(x.t) && x.t<=now);
+  const radarUsable = radar.coverage===true && radarObserved.length>0;
+  const radarStart = radarObserved[0]?.t ?? now;
+  // 雷达覆盖的时间段以雷达为准；更早的一小时仍由分钟天气数据补齐。
+  const observed = radarUsable
+    ? [...modelObserved.filter(x=>x.t<radarStart), ...radarObserved]
+    : modelObserved;
   const observedPast3 = observed.filter(x=>x.t>=now-3*3600000);
-  const observedPast6 = observed.filter(x=>x.t>=now-6*3600000);
   const nowIntensity = rainObs.current_intensity;
-  const isRaining = Number.isFinite(nowIntensity) && nowIntensity > .05;
+  const minuteNowWet = Number.isFinite(nowIntensity) && nowIntensity > .05;
+  const radarLatest = radarObserved.at(-1);
+  const radarNowWet = radarUsable && radarLatest?.wet && now-radarLatest.t<=20*60000;
+  const recentRadarWet = radarUsable && !radarNowWet &&
+    radarObserved.some(x=>x.wet && now-x.t<=35*60000);
+  const rainNowLikely = radarNowWet || minuteNowWet;
   if(observed.length){
     past3 = observedPast3.reduce((s,x)=>s+x.amount,0);
-    past6 = observedPast6.reduce((s,x)=>s+x.amount,0);
-    rain12 = observed.reduce((s,x)=>s+x.amount,0);
     const lastWet = observed.filter(x=>x.wet).at(-1);
-    hsr = lastWet ? (now-lastWet.t)/3600000 : 99;
+    if(lastWet) hsr = (now-lastWet.t)/3600000;
   }
-  if(isRaining) hsr = 0;
+  if(rainNowLikely) hsr = 0;
 
   const [em, desc] = wmo(c.weather_code);
   $("wxEmoji").textContent = (c.is_day===0 && c.weather_code<=1) ? "🌙" : em;
   $("wxTemp").textContent = `≈${Math.round(c.temperature_2m)}`;
-  $("wxFeel").textContent = ` 模型体感 ${Math.round(c.apparent_temperature)}° · 遛狗环境约 ${Math.round(walkComfort.value)}°`;
+  $("wxFeel").textContent = ` 体感 ${Math.round(c.apparent_temperature)}° · 遛狗环境约 ${Math.round(walkComfort.value)}°`;
   const gustTxt = c.wind_gusts_10m >= 30 ? `，阵风 ${Math.round(c.wind_gusts_10m)}` : "";
   const updated = new Date(c.time).toLocaleTimeString("zh-CN",{hour:"2-digit",minute:"2-digit",hour12:false});
-  const source = d.source === "apple-weather"
-    ? `<a href="${d.source_legal_url}" target="_blank" rel="noopener">${
-        d.source_logo_url
-          ? `<img src="${d.source_logo_url}" alt="Apple Weather" style="height:12px;vertical-align:-2px">`
-          : "Apple Weather"
-      }</a>`
-    : d.source_label || "备用天气数据";
-  $("wxDesc").innerHTML = `${desc}<br>💧湿度 ${c.relative_humidity_2m}% · 🍃 ${Math.round(c.wind_speed_10m)}${gustTxt} km/h<br>📍${source} · ${updated} 更新 · 天气仅供散步参考`;
+  const radarAge = radarLatest ? Math.max(0,Math.round((now-radarLatest.t)/60000)) : null;
+  const radarTime = radarUsable ? ` · 雷达${radarAge<=1?"刚刚":radarAge+"分钟前"}` : "";
+  const radarCredit = radarUsable
+    ? `<br><a class="wxSource" href="https://www.rainviewer.com/" target="_blank" rel="noopener">雷达数据由 RainViewer 提供</a>`
+    : "";
+  $("wxDesc").innerHTML = `${desc}<br>💧湿度 ${c.relative_humidity_2m}% · 🍃 ${Math.round(c.wind_speed_10m)}${gustTxt} km/h<br>📍${updated} 更新${radarTime} · 天气仅供散步参考${radarCredit}`;
 
   // rain status chips
   const chips = [];
   const hasPast3Rain = observedPast3.some(x=>x.wet) || past3 > .2;
-  if(isRaining)                chips.push(["🌧 Apple Weather 显示正在下雨","rain"]);
-  else if(rainObs.kind==="quarter-hour-model" && observedPast3.at(-1)?.wet)
-                                chips.push(["🌦 近15分钟估算有降雨（备用数据）","rain"]);
-  else if(hasPast3Rain)         chips.push(["🌧 过去3小时下过雨","rain"]);
-  else                          chips.push(["🌈 过去3小时没检测到雨","dry"]);
+  if(radarNowWet && minuteNowWet) chips.push(["🌧 正在下雨","rain"]);
+  else if(radarNowWet)             chips.push(["🌧 当前位置附近检测到降雨","rain"]);
+  else if(minuteNowWet)            chips.push(["🌦 附近可能有零星降雨","wet"]);
+  else if(recentRadarWet)          chips.push(["🌦 附近的雨刚停或正在移开","wet"]);
+  else if(hasPast3Rain)            chips.push(["🌧 过去3小时附近出现过降雨","rain"]);
+  else                             chips.push(["🌈 过去3小时附近没有检测到雨","dry"]);
   if(next3 > 0.2 || nextProb >= 50) chips.push([`☔ 未来3小时可能有雨 (${nextProb}%)`,"rain"]);
   else                         chips.push([`🌤 未来3小时应该不下 (${nextProb}%)`,"dry"]);
   if(walkComfort.sunny && walkComfort.solarBonus>=2)
@@ -804,7 +875,7 @@ function renderWeather(d){
   const dryFast = c.is_day===1 && c.weather_code<=2 && (c.wind_speed_10m>=18 || c.temperature_2m>=20);
   const eHsr = dryFast ? hsr*1.6 : hsr;   // 等效"雨后小时数"
   let pLv=0, pWhy="";
-  if(isRaining){ pLv=2; pWhy="正在下雨"; }
+  if(rainNowLikely){ pLv=2; pWhy="正在下雨"; }
   else if(eHsr<=2 && past6>0.2){ pLv=2; pWhy="刚下过雨"; }
   else if(rain12>3 && eHsr<=5){ pLv=2; pWhy="雨后未干"; }
   else if(fogNow){ pLv=1; pWhy="雾气"; }
@@ -812,7 +883,7 @@ function renderWeather(d){
   else if((eHsr<=4 && past6>0.2) || (rain12>3 && eHsr<=8)){ pLv=1; pWhy="雨后快干了"; }
   // 草坪：存水久，露水雾气都算
   let gLv=0, gWhy="";
-  if(isRaining || (hsr<=6 && past6>0.3) || (rain12>2 && hsr<=10)){ gLv=2; gWhy = hsr<=1?"刚下过雨":"雨后存水"; }
+  if(rainNowLikely || (hsr<=6 && past6>0.3) || (rain12>2 && hsr<=10)){ gLv=2; gWhy = hsr<=1?"刚下过雨":"雨后存水"; }
   else if(soil!==null && soil>0.37){ gLv=2; gWhy="土壤很湿"; }
   else if(fogNow || fogRecent){ gLv=2; gWhy="雾气打湿"; }
   else if(dewy && nightish){ gLv=2; gWhy="晨露/夜露"; }
@@ -859,7 +930,7 @@ function renderWeather(d){
   $("rainTl").innerHTML = tl;
 
   // clothes advice：气温、模型体感、晴晒、云量、风/阵风、雨和狗狗档案共同判断
-  const rainy = isRaining || next3>0.2 || nextProb>=50;
+  const rainy = rainNowLikely || next3>0.2 || nextProb>=50;
   const clothing = LGBWeatherAdvice.clothingAdvice({
     current:c, rainy, profile:loadProfile(), dogName:dn
   });
@@ -1199,12 +1270,17 @@ function tryResume(){
 }
 // 熄屏/切后台回来后，重新拉起 GPS 监听
 document.addEventListener("visibilitychange", ()=>{
+  if(document.visibilityState==="visible" && HOME && Date.now()-lastWeatherLoad>5*60000)
+    loadWeather({silent:true});
   if(document.visibilityState==="visible" && walking && navigator.geolocation){
     if(watchId!==null) navigator.geolocation.clearWatch(watchId);
     watchId = navigator.geolocation.watchPosition(onPos, ()=>{},
       {enableHighAccuracy:true, maximumAge:2000, timeout:15000});
   }
 });
+setInterval(()=>{
+  if(document.visibilityState==="visible" && HOME) loadWeather({silent:true});
+},10*60000);
 
 function onPos(p){
   const cur = [p.coords.latitude, p.coords.longitude];

@@ -46,6 +46,22 @@
     return clamp(score, -3, 4);
   }
 
+  // RainViewer Universal Blue：无回波像素完全透明，弱回波随 dBZ 增强而提高 alpha。
+  // 取住址中心约 5×5 像素范围，要求至少两个可信像素，避免把孤立噪点当成下雨。
+  function radarPixelSignal(rgba){
+    let echoes = 0, strong = 0, maxAlpha = 0;
+    for(let i=3;i<(rgba?.length||0);i+=4){
+      const a = rgba[i];
+      maxAlpha = Math.max(maxAlpha, a);
+      if(a >= 96) echoes++;
+      if(a >= 160) strong++;
+    }
+    return {
+      wet: strong >= 1 || echoes >= 2,
+      echoes, strong, maxAlpha
+    };
+  }
+
   function clothingAdvice({current={}, rainy=false, profile=null, dogName="狗狗"}={}){
     const env = outdoorComfort(current);
     const feel = env.value;
@@ -111,5 +127,5 @@
     return {dog, title, why, comfort:env, sensitivity};
   }
 
-  return {outdoorComfort, profileSensitivity, clothingAdvice};
+  return {outdoorComfort, profileSensitivity, clothingAdvice, radarPixelSignal};
 });

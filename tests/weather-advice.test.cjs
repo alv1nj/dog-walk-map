@@ -1,6 +1,6 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const {outdoorComfort, clothingAdvice} = require("../weather-advice.js");
+const {outdoorComfort, clothingAdvice, radarPixelSignal} = require("../weather-advice.js");
 
 const sunnyMelbourne = {
   temperature_2m: 11.3,
@@ -62,4 +62,19 @@ test("高温时明确不穿衣并提示补水与路面温度", () => {
   });
   assert.match(result.title, /别穿衣服/);
   assert.match(result.why, /补水/);
+});
+
+test("雷达判断忽略单个弱噪点，但接受连续或强回波", () => {
+  const weakNoise = new Uint8ClampedArray(5 * 5 * 4);
+  weakNoise[3] = 100;
+  assert.equal(radarPixelSignal(weakNoise).wet, false);
+
+  const nearbyEcho = new Uint8ClampedArray(5 * 5 * 4);
+  nearbyEcho[3] = 110;
+  nearbyEcho[7] = 105;
+  assert.equal(radarPixelSignal(nearbyEcho).wet, true);
+
+  const strongEcho = new Uint8ClampedArray(5 * 5 * 4);
+  strongEcho[3] = 180;
+  assert.equal(radarPixelSignal(strongEcho).wet, true);
 });
