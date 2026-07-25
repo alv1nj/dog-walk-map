@@ -835,8 +835,12 @@ function renderWeather(d){
   }
   if(rainNowLikely) hsr = 0;
 
-  const [em, desc] = wmo(c.weather_code);
-  $("wxEmoji").textContent = (c.is_day===0 && c.weather_code<=1) ? "🌙" : em;
+  const rainCodes = new Set([51,53,55,56,57,61,63,65,66,67,80,81,82]);
+  const displayCode = radarUsable && !radarNowWet && !minuteNowWet && rainCodes.has(c.weather_code)
+    ? (c.cloud_cover>=80 ? 3 : 2)
+    : c.weather_code;
+  const [em, desc] = wmo(displayCode);
+  $("wxEmoji").textContent = (c.is_day===0 && displayCode<=1) ? "🌙" : em;
   $("wxTemp").textContent = `≈${Math.round(c.temperature_2m)}`;
   $("wxFeel").textContent = ` 体感 ${Math.round(c.apparent_temperature)}° · 遛狗环境约 ${Math.round(walkComfort.value)}°`;
   const gustTxt = c.wind_gusts_10m >= 30 ? `，阵风 ${Math.round(c.wind_gusts_10m)}` : "";
