@@ -3,3 +3,4 @@
 /.wrangler/
 /.gitignore
 /wrangler.toml
+/AGENTS.md
