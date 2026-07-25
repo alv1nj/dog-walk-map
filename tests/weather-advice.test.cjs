@@ -138,6 +138,23 @@ test("墨尔本当前冬日下午样本区分微潮路面和湿草坪", () => {
   });
   assert.equal(out.road.level, 1);
   assert.equal(out.grass.level, 2);
-  assert.match(out.road.reason, /雾/);
-  assert.match(out.grass.reason, /草叶/);
+  assert.match(out.road.reason, /雨后又遇雾气/);
+  assert.match(out.grass.reason, /雨后又遇雾气/);
+  assert.match(out.grass.reason, /草叶和表层土壤还没全干/);
+});
+
+test("近期有雨时草坪原因优先解释雨后未干，而不是只说晨露或雾", () => {
+  const out = surfaceDryness({
+    current:{
+      time:"2026-07-25T11:00:00+10:00", is_day:1,
+      temperature_2m:13, dew_point_2m:11, relative_humidity_2m:85,
+      wind_speed_10m:8, shortwave_radiation:120, evapotranspiration:.02,
+      weather_code:1
+    },
+    hoursSinceRain:2, rainPast6:.2, rainPast12:.2,
+    soilMoisture:.35, hoursSinceDew:1
+  });
+  assert.ok(out.grass.level >= 1);
+  assert.match(out.grass.reason, /^雨后/);
+  assert.doesNotMatch(out.grass.reason, /^晨露/);
 });

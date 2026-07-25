@@ -148,6 +148,9 @@
     let roadReason = "暂时没有明显积水因素";
     if(rainNow) roadReason = "正在下雨";
     else if(roadLevel>0 && hsr<=1) roadReason = "雨刚停，薄水膜还没退";
+    else if(roadLevel>0 && hsr<3 && (fogNow || hsf<=3))
+      roadReason = "雨后又遇雾气，阴处还没全干";
+    else if(roadLevel>0 && hsr<3) roadReason = "雨后薄水膜还没完全干";
     else if(roadLevel>0 && fogNow) roadReason = "雾气让路面返潮";
     else if(roadLevel>0 && hsf<=3) roadReason = "刚散的雾让阴处仍有点潮";
     else if(roadLevel>0 && (heavyDew || dewLikely || hsd<=4)) roadReason = "清晨可能有一层薄露";
@@ -156,6 +159,10 @@
 
     let grassReason = "暂时没有明显留水因素";
     if(rainNow) grassReason = "雨水会留在草叶和土里";
+    else if(grassLevel>0 && hsr<3 && (fogNow || hsf<=3))
+      grassReason = "雨后又遇雾气，草叶和表层土壤还没全干";
+    else if(grassLevel>0 && hsr<3)
+      grassReason = "雨后草叶和表层土壤还没全干";
     else if(fogNow) grassReason = "雾滴容易挂在草叶上";
     else if(hsf<=3) grassReason = "刚散的雾仍会挂在草叶上";
     else if(heavyDew || dewLikely || hsd<=6) grassReason = "晨露会比路面留得更久";
