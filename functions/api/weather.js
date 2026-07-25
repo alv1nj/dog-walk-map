@@ -18,7 +18,7 @@ async function fetchBaseWeather(lat, lon) {
   u.searchParams.set("minutely_15", "precipitation");
   u.searchParams.set("past_minutely_15", "12");
   u.searchParams.set("forecast_minutely_15", "12");
-  u.searchParams.set("hourly", "precipitation,precipitation_probability,weather_code,soil_moisture_0_to_1cm,temperature_2m,apparent_temperature,cloud_cover,shortwave_radiation,uv_index,wind_speed_10m,wind_gusts_10m");
+  u.searchParams.set("hourly", "precipitation,precipitation_probability,weather_code,soil_moisture_0_to_1cm,temperature_2m,apparent_temperature,relative_humidity_2m,dew_point_2m,cloud_cover,shortwave_radiation,et0_fao_evapotranspiration,uv_index,wind_speed_10m,wind_gusts_10m");
   u.searchParams.set("daily", "sunrise,sunset");
   u.searchParams.set("forecast_days", "2");
   u.searchParams.set("past_hours", "12");
@@ -27,6 +27,7 @@ async function fetchBaseWeather(lat, lon) {
   const r = await fetch(u, { cf: { cacheTtl: 300, cacheEverything: true } });
   if (!r.ok) throw new Error(`base_weather_${r.status}`);
   const d = await r.json();
+  d.hourly.evapotranspiration = d.hourly.et0_fao_evapotranspiration || [];
   d.source = "model";
   d.rain_observation = {
     kind: "quarter-hour-model",
@@ -43,9 +44,9 @@ async function fetchTomorrow(lat, lon, timezone, key, supplement) {
   const now = Date.now();
   const u = new URL("https://api.tomorrow.io/v4/timelines");
   u.searchParams.set("location", `${lat},${lon}`);
-  u.searchParams.set("fields", "temperature,temperatureApparent,humidity,dewPoint,windSpeed,windGust,cloudCover,uvIndex,weatherCode,precipitationIntensity,precipitationProbability");
+  u.searchParams.set("fields", "temperature,temperatureApparent,humidity,dewPoint,windSpeed,windGust,cloudCover,solarGHI,evapotranspiration,uvIndex,weatherCode,precipitationIntensity,precipitationProbability");
   u.searchParams.set("timesteps", "current,15m,1h");
-  u.searchParams.set("startTime", new Date(now - 3 * 3600e3).toISOString());
+  u.searchParams.set("startTime", new Date(now - 6 * 3600e3).toISOString());
   u.searchParams.set("endTime", new Date(now + 24 * 3600e3).toISOString());
   u.searchParams.set("units", "metric");
   u.searchParams.set("timezone", timezone);

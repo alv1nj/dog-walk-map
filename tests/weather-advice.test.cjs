@@ -1,6 +1,8 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const {outdoorComfort, clothingAdvice, radarPixelSignal} = require("../weather-advice.js");
+const {
+  outdoorComfort, clothingAdvice, radarPixelSignal, surfaceDryness
+} = require("../weather-advice.js");
 
 const sunnyMelbourne = {
   temperature_2m: 11.3,
@@ -77,4 +79,65 @@ test("雷达判断忽略单个弱噪点，但接受连续或强回波", () => {
   const strongEcho = new Uint8ClampedArray(5 * 5 * 4);
   strongEcho[3] = 180;
   assert.equal(radarPixelSignal(strongEcho).wet, true);
+});
+
+test("强日照和风可让雨后路面先干，草坪仍可能潮湿", () => {
+  const out = surfaceDryness({
+    current:{
+      time:"2026-07-25T13:00:00+10:00", is_day:1,
+      temperature_2m:18, dew_point_2m:7, relative_humidity_2m:42,
+      wind_speed_10m:25, shortwave_radiation:650, evapotranspiration:.18,
+      weather_code:0
+    },
+    hoursSinceRain:2, rainPast6:.5, rainPast12:.5, soilMoisture:.3
+  });
+  assert.equal(out.road.level, 0);
+  assert.ok(out.grass.level >= 1);
+});
+
+test("无雨的清晨也可能出现路面薄露和明显草露", () => {
+  const out = surfaceDryness({
+    current:{
+      time:"2026-07-25T07:00:00+10:00", is_day:1,
+      temperature_2m:8, dew_point_2m:7.4, relative_humidity_2m:96,
+      wind_speed_10m:3, shortwave_radiation:40, evapotranspiration:0,
+      weather_code:0
+    },
+    hoursSinceRain:99, rainPast6:0, rainPast12:0, soilMoisture:.28
+  });
+  assert.equal(out.road.level, 1);
+  assert.equal(out.grass.level, 2);
+  assert.match(out.grass.reason, /晨露/);
+});
+
+test("土壤含水只拖慢草坪，不把无雨路面误判为湿", () => {
+  const out = surfaceDryness({
+    current:{
+      time:"2026-07-25T14:00:00+10:00", is_day:1,
+      temperature_2m:17, dew_point_2m:9, relative_humidity_2m:55,
+      wind_speed_10m:12, shortwave_radiation:350, evapotranspiration:.07,
+      weather_code:1
+    },
+    hoursSinceRain:99, rainPast6:0, rainPast12:0, soilMoisture:.4
+  });
+  assert.equal(out.road.level, 0);
+  assert.equal(out.grass.level, 1);
+  assert.match(out.grass.reason, /土壤/);
+});
+
+test("墨尔本当前冬日下午样本区分微潮路面和湿草坪", () => {
+  const out = surfaceDryness({
+    current:{
+      time:"2026-07-25T13:05:00+10:00", is_day:1,
+      temperature_2m:14.17, dew_point_2m:10.7, relative_humidity_2m:80,
+      wind_speed_10m:11.52, shortwave_radiation:273, evapotranspiration:.037,
+      weather_code:1
+    },
+    hoursSinceRain:2.26, rainPast6:.015, rainPast12:.015,
+    soilMoisture:.358, hoursSinceFog:1.09
+  });
+  assert.equal(out.road.level, 1);
+  assert.equal(out.grass.level, 2);
+  assert.match(out.road.reason, /雾/);
+  assert.match(out.grass.reason, /草叶/);
 });

@@ -7,6 +7,7 @@ const codeMap = {
 };
 
 export const tomorrowCodeToWmo = code => codeMap[code] ?? 3;
+const mpsToKmh = value => Number.isFinite(+value) ? +value * 3.6 : 0;
 
 const timeline = (raw, step) =>
   (raw?.data?.timelines || []).find(x => x.timestep === step)?.intervals || [];
@@ -34,23 +35,29 @@ export function normalizeTomorrow(raw, supplement, now = Date.now()) {
     precipitation: v.precipitationIntensity ?? 0,
     weather_code: weatherCode,
     cloud_cover: Math.round(v.cloudCover ?? sv.cloud_cover ?? 0),
-    wind_speed_10m: v.windSpeed ?? 0,
-    wind_gusts_10m: v.windGust ?? v.windSpeed ?? 0,
+    // Tomorrow.io 的 metric 风速单位是 m/s；页面内部统一使用 km/h。
+    wind_speed_10m: mpsToKmh(v.windSpeed),
+    wind_gusts_10m: mpsToKmh(v.windGust ?? v.windSpeed),
     uv_index: v.uvIndex ?? sv.uv_index ?? 0,
-    dew_point_2m: v.dewPoint ?? sv.dew_point_2m
+    dew_point_2m: v.dewPoint ?? sv.dew_point_2m,
+    shortwave_radiation: v.solarGHI ?? sv.shortwave_radiation ?? 0,
+    evapotranspiration: v.evapotranspiration ?? 0
   };
 
   const hourly = {
     time: [], precipitation: [], precipitation_probability: [], weather_code: [],
     soil_moisture_0_to_1cm: [], temperature_2m: [], apparent_temperature: [],
+    relative_humidity_2m: [], dew_point_2m: [], evapotranspiration: [],
     cloud_cover: [], shortwave_radiation: [], uv_index: [],
     wind_speed_10m: [], wind_gusts_10m: []
   };
   const sourceHours = supplement.hourly || {};
   for (const item of hours) {
     const x = item.values || {};
-    const si = (sourceHours.time || []).findIndex(t =>
-      Math.abs(Date.parse(t) - Date.parse(item.startTime)) < 31 * 60000);
+    // 两个来源都按目标地点本地时间返回；按本地小时匹配，避免边缘运行时
+    // 把不含时区的补充时间误当成 UTC。
+    const hourKey = item.startTime.slice(0, 13);
+    const si = (sourceHours.time || []).findIndex(t => t.slice(0, 13) === hourKey);
     hourly.time.push(item.startTime);
     hourly.precipitation.push(x.precipitationIntensity ?? 0);
     hourly.precipitation_probability.push(Math.round(x.precipitationProbability ?? 0));
@@ -58,11 +65,14 @@ export function normalizeTomorrow(raw, supplement, now = Date.now()) {
     hourly.soil_moisture_0_to_1cm.push(sourceHours.soil_moisture_0_to_1cm?.[si] ?? null);
     hourly.temperature_2m.push(x.temperature);
     hourly.apparent_temperature.push(x.temperatureApparent);
+    hourly.relative_humidity_2m.push(Math.round(x.humidity ?? sourceHours.relative_humidity_2m?.[si] ?? 0));
+    hourly.dew_point_2m.push(x.dewPoint ?? sourceHours.dew_point_2m?.[si] ?? null);
+    hourly.evapotranspiration.push(x.evapotranspiration ?? sourceHours.evapotranspiration?.[si] ?? 0);
     hourly.cloud_cover.push(Math.round(x.cloudCover ?? 0));
-    hourly.shortwave_radiation.push(sourceHours.shortwave_radiation?.[si] ?? 0);
+    hourly.shortwave_radiation.push(x.solarGHI ?? sourceHours.shortwave_radiation?.[si] ?? 0);
     hourly.uv_index.push(x.uvIndex ?? sourceHours.uv_index?.[si] ?? 0);
-    hourly.wind_speed_10m.push(x.windSpeed ?? 0);
-    hourly.wind_gusts_10m.push(x.windGust ?? x.windSpeed ?? 0);
+    hourly.wind_speed_10m.push(mpsToKmh(x.windSpeed));
+    hourly.wind_gusts_10m.push(mpsToKmh(x.windGust ?? x.windSpeed));
   }
   out.hourly = hourly;
   out.rain_observation = {

@@ -62,6 +62,114 @@
     };
   }
 
+  function surfaceDryingPotential(c={}){
+    const temperature = num(c.temperature_2m);
+    const dewPoint = num(c.dew_point_2m, temperature);
+    const humidity = num(c.relative_humidity_2m, 100);
+    const wind = num(c.wind_speed_10m);
+    const radiation = num(c.shortwave_radiation);
+    const evapotranspiration = num(c.evapotranspiration);
+    const daylight = num(c.is_day) === 1;
+    const dewSpread = Math.max(0, temperature - dewPoint);
+    const solar = daylight ? clamp(radiation / 500, 0, 1.4) : 0;
+    const breeze = clamp((wind - 3) / 22, 0, 1.2);
+    const dryAir = clamp(Math.max(dewSpread / 8, (100 - humidity) / 45), 0, 1.3);
+    const et = clamp(evapotranspiration / 0.12, 0, 1.5);
+
+    // 柏油/铺装路面薄水膜排走后，日晒升温和风更快起效；
+    // 草坪以参考草面蒸散为主，并保留草叶边界层与土壤滞水的影响。
+    return {
+      road: clamp(.45*solar + .25*breeze + .20*dryAir + .35*et, 0, 2),
+      grass: clamp(.25*solar + .18*breeze + .17*dryAir + .50*et, 0, 1.7),
+      dewSpread, solar, breeze, dryAir, evapotranspiration
+    };
+  }
+
+  function surfaceDryness({
+    current={}, rainNow=false, hoursSinceRain=99,
+    rainPast6=0, rainPast12=0, soilMoisture=null,
+    fogRecent=false, hoursSinceFog=99, hoursSinceDew=99
+  }={}){
+    const dry = surfaceDryingPotential(current);
+    const hsr = Math.max(0, num(hoursSinceRain, 99));
+    const hsf = fogRecent && hoursSinceFog===99 ? 1 : Math.max(0, num(hoursSinceFog, 99));
+    const hsd = Math.max(0, num(hoursSinceDew, 99));
+    const rain6 = Math.max(0, num(rainPast6));
+    const rain12 = Math.max(rain6, num(rainPast12));
+    const soil = soilMoisture === null || soilMoisture === undefined
+      ? null : num(soilMoisture);
+    const hour = current.time ? new Date(current.time).getHours() : 12;
+    const nightOrMorning = num(current.is_day) === 0 || hour < 10;
+    const humidity = num(current.relative_humidity_2m);
+    const wind = num(current.wind_speed_10m);
+    const fogNow = [45,48].includes(num(current.weather_code, -1));
+    const dewLikely = nightOrMorning && humidity >= 88 &&
+      dry.dewSpread <= 2.5 && wind <= 10;
+    const heavyDew = nightOrMorning && humidity >= 94 &&
+      dry.dewSpread <= 1.2 && wind <= 7;
+
+    const roadRecency = hsr<.5?82:hsr<1?68:hsr<2?54:hsr<4?39:hsr<6?25:hsr<10?12:0;
+    const grassRecency = hsr<1?90:hsr<2?78:hsr<4?66:hsr<6?53:hsr<10?39:hsr<14?25:0;
+    const rainLoadRoad = Math.min(30, rain6*10 + Math.max(0,rain12-rain6)*3);
+    const rainLoadGrass = Math.min(36, rain6*14 + Math.max(0,rain12-rain6)*5);
+
+    const roadRainScore = roadRecency + rainLoadRoad;
+    const grassRainScore = grassRecency + rainLoadGrass;
+    let roadScore = rainNow ? 100 : roadRainScore > 0
+      ? roadRainScore - dry.road*Math.min(hsr,6)*12 : 0;
+    let grassScore = rainNow ? 100 : grassRainScore > 0
+      ? grassRainScore - dry.grass*Math.min(hsr,8)*12 : 0;
+
+    if(!rainNow){
+      if(fogNow) roadScore += 42;
+      else if(hsf<=3) roadScore += Math.max(0, 14-hsf*4-dry.road*hsf*8);
+      if(heavyDew) roadScore += 38;
+      else if(dewLikely) roadScore += 30;
+      else if(hsd<=4) roadScore += Math.max(0, 24-hsd*5-dry.road*hsd*8);
+
+      if(fogNow) grassScore += 68;
+      else if(hsf<=3) grassScore += Math.max(0, 44-hsf*6-dry.grass*hsf*8);
+      if(heavyDew) grassScore += 70;
+      else if(dewLikely) grassScore += 56;
+      else if(hsd<=6) grassScore += Math.max(0, 48-hsd*6-dry.grass*hsd*8);
+      if(soil!==null){
+        if(soil>=.38) grassScore += 50;
+        else if(soil>=.32) grassScore += 30;
+        else if(soil>=.27) grassScore += 12;
+      }
+    }
+
+    roadScore = clamp(roadScore, 0, 100);
+    grassScore = clamp(grassScore, 0, 100);
+    const roadLevel = roadScore>=62 ? 2 : roadScore>=28 ? 1 : 0;
+    const grassLevel = grassScore>=62 ? 2 : grassScore>=30 ? 1 : 0;
+    const dryingNow = dry.solar>=.55 || dry.breeze>=.65 || dry.evapotranspiration>=.08;
+
+    let roadReason = "暂时没有明显积水因素";
+    if(rainNow) roadReason = "正在下雨";
+    else if(roadLevel>0 && hsr<=1) roadReason = "雨刚停，薄水膜还没退";
+    else if(roadLevel>0 && fogNow) roadReason = "雾气让路面返潮";
+    else if(roadLevel>0 && hsf<=3) roadReason = "刚散的雾让阴处仍有点潮";
+    else if(roadLevel>0 && (heavyDew || dewLikely || hsd<=4)) roadReason = "清晨可能有一层薄露";
+    else if(roadLevel>0 && hsr<12) roadReason = "雨后仍在慢慢风干";
+    else if(roadLevel===0 && hsr<12 && dryingNow) roadReason = "日照和风已帮助风干";
+
+    let grassReason = "暂时没有明显留水因素";
+    if(rainNow) grassReason = "雨水会留在草叶和土里";
+    else if(fogNow) grassReason = "雾滴容易挂在草叶上";
+    else if(hsf<=3) grassReason = "刚散的雾仍会挂在草叶上";
+    else if(heavyDew || dewLikely || hsd<=6) grassReason = "晨露会比路面留得更久";
+    else if(soil!==null && soil>=.32) grassReason = "表层土壤仍含较多水分";
+    else if(grassLevel>0 && hsr<14) grassReason = "草叶和土壤仍在排水";
+    else if(grassLevel===0 && dryingNow) grassReason = "日照、风和蒸散正帮助变干";
+
+    return {
+      road:{level:roadLevel, score:Math.round(roadScore), reason:roadReason},
+      grass:{level:grassLevel, score:Math.round(grassScore), reason:grassReason},
+      factors:{...dry, dewLikely, heavyDew, fogNow}
+    };
+  }
+
   function clothingAdvice({current={}, rainy=false, profile=null, dogName="狗狗"}={}){
     const env = outdoorComfort(current);
     const feel = env.value;
@@ -127,5 +235,8 @@
     return {dog, title, why, comfort:env, sensitivity};
   }
 
-  return {outdoorComfort, profileSensitivity, clothingAdvice, radarPixelSignal};
+  return {
+    outdoorComfort, profileSensitivity, clothingAdvice, radarPixelSignal,
+    surfaceDryingPotential, surfaceDryness
+  };
 });
