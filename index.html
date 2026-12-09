@@ -945,7 +945,8 @@ function renderWeather(d){
   const modelObserved = (rainObs.samples||[]).map(x=>({
     t:new Date(x.time).getTime(),
     amount:x.amount ?? ((x.intensity ?? 0) * .25),
-    wet:x.wet ?? ((x.intensity ?? x.amount ?? 0) > .02)
+    // Open-Meteo 的 amount 是 15 分钟累计量；Tomorrow 的 intensity 是 mm/h。
+    wet:x.wet ?? LGBWeatherAdvice.meaningfulRainRate(x.intensity ?? ((x.amount ?? 0) * 4))
   })).filter(x=>Number.isFinite(x.t) && x.t<=modelCutoff && x.t>=now-12*3600000);
   const radar = d.radar_observation || {};
   const radarObserved = (radar.samples||[]).map(x=>({
@@ -959,7 +960,7 @@ function renderWeather(d){
     : modelObserved;
   const observedPast3 = observed.filter(x=>x.t>=now-3*3600000);
   const nowIntensity = rainObs.current_intensity;
-  const minuteNowWet = Number.isFinite(nowIntensity) && nowIntensity > .05;
+  const minuteNowWet = LGBWeatherAdvice.meaningfulRainRate(nowIntensity);
   const radarLatest = radarObserved.at(-1);
   const radarNowWet = radarUsable && radarLatest?.wet && now-radarLatest.t<=20*60000;
   const recentRadarWet = radarUsable && !radarNowWet &&

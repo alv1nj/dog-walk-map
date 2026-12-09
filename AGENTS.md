@@ -5,6 +5,7 @@
 - 正式天气主源为 Tomorrow.io，API Key 只通过 Cloudflare Pages 加密变量 `TOMORROW_API_KEY` 使用。
 - 本地密钥文件是 `tomorrow-api-key.txt`。它必须保持 Git 忽略、仅用户可读写，绝不读取到回复、日志、提交或部署产物中。
 - RainViewer 雷达与分钟级天气用于判断正在下雨、雨刚停和近期实际降雨；不要用小时预报替代已经发生的降雨观测。
+- 分钟模型降水低于 0.1 mm/h 视为痕量信号，不单独触发“过去下过雨”；可信雷达回波仍可覆盖该阈值。
 - Tomorrow.io 的 metric 风速为 m/s；进入前端统一模型前必须转换为 km/h。
 - 用户端不展示内部数据源、降级链路或“临时备用”等工程术语。可以保留 RainViewer 必需的公开署名。
 

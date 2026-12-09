@@ -10,6 +10,11 @@
     v === null || v === undefined || v === "" ? fallback :
     (Number.isFinite(+v) ? +v : fallback);
 
+  // 模型偶尔会把 0.01–0.05 mm/h 的数值作为降水强度返回；这类痕量
+  // 信号不应单独触发“过去下过雨”的提示。雷达的可信回波仍可独立覆盖它。
+  const TRACE_RAIN_RATE = 0.1;
+  const meaningfulRainRate = value => num(value) >= TRACE_RAIN_RATE;
+
   // 把天气模型的气温/体感，与狗狗实际散步会遇到的日照、风口和潮湿分开处理。
   // 这不是另一份“气温”，而是用于穿衣建议的环境舒适度。
   function outdoorComfort(c={}){
@@ -244,6 +249,7 @@
 
   return {
     outdoorComfort, profileSensitivity, clothingAdvice, radarPixelSignal,
+    meaningfulRainRate,
     surfaceDryingPotential, surfaceDryness
   };
 });

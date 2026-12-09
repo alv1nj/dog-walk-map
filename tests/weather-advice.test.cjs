@@ -1,7 +1,7 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const {
-  outdoorComfort, clothingAdvice, radarPixelSignal, surfaceDryness
+  outdoorComfort, clothingAdvice, radarPixelSignal, meaningfulRainRate, surfaceDryness
 } = require("../weather-advice.js");
 
 const sunnyMelbourne = {
@@ -79,6 +79,12 @@ test("雷达判断忽略单个弱噪点，但接受连续或强回波", () => {
   const strongEcho = new Uint8ClampedArray(5 * 5 * 4);
   strongEcho[3] = 180;
   assert.equal(radarPixelSignal(strongEcho).wet, true);
+});
+
+test("痕量模型降水不会单独触发已下雨提示", () => {
+  assert.equal(meaningfulRainRate(0), false);
+  assert.equal(meaningfulRainRate(.03), false);
+  assert.equal(meaningfulRainRate(.1), true);
 });
 
 test("强日照和风可让雨后路面先干，草坪仍可能潮湿", () => {
