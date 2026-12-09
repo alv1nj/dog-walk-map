@@ -237,6 +237,46 @@ input.txt:focus,select.txt:focus{border-color:var(--sun)}
 @keyframes mePulse{0%{box-shadow:0 0 0 0 rgba(76,136,184,.45)}100%{box-shadow:0 0 0 22px rgba(76,136,184,0)}}
 /* splash 里的大狗表情沿用 #splash .dog 样式 */
 #splash .dog{background:none;border:none;box-shadow:none;width:auto;height:auto}
+
+/* food safety knowledge pages */
+.foodEntry{cursor:pointer;background:linear-gradient(135deg,#fffdf7,#fff3dd);border-color:#f3dfb7}
+.foodEntry:active,.foodNavCard:active{transform:scale(.985)}
+.foodEntryTop{display:flex;align-items:center;gap:13px}
+.foodEntryIcon{width:54px;height:54px;border-radius:17px;background:#fff0c6;display:flex;align-items:center;justify-content:center;font-size:29px;flex-shrink:0}
+.foodEntryText{flex:1;min-width:0}.foodEntryText b{font-size:17px;display:block;margin-bottom:3px}.foodEntryText span{font-size:12.5px;color:var(--ink2);line-height:1.5}
+.foodEntryGo{font-size:22px;color:#c9a968;font-weight:800}
+.knowledgePage{position:fixed;inset:0;z-index:1580;background:linear-gradient(180deg,#ffefc8 0%,#fff8ec 30%,#eaf7e4 100%);display:none;overflow:auto;overscroll-behavior:contain}
+.knowledgePage.open{display:block}
+.knowledgeInner{width:100%;max-width:520px;margin:0 auto;padding:12px 14px calc(34px + env(safe-area-inset-bottom))}
+.knowledgeHead{position:sticky;top:0;z-index:4;display:flex;align-items:center;gap:10px;margin:-12px -14px 12px;padding:12px 14px 10px;background:rgba(255,248,236,.94);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid rgba(74,59,42,.08)}
+.knowledgeBack{width:39px;height:39px;border:none;border-radius:999px;background:#fff;box-shadow:var(--shadow);color:var(--ink);font-family:inherit;font-size:20px;font-weight:800;cursor:pointer;flex-shrink:0}
+.knowledgeTitle{min-width:0}.knowledgeTitle b{display:block;font-size:18px}.knowledgeTitle span{display:block;color:var(--ink2);font-size:11.5px;margin-top:1px}
+.knowledgeHero{border-radius:24px;padding:19px 17px;margin-bottom:14px;color:var(--ink);box-shadow:var(--shadow);border:2px solid rgba(74,59,42,.07)}
+.knowledgeHero.food{background:linear-gradient(135deg,#fff1c9,#e9f7d9)}
+.knowledgeHero.danger{background:linear-gradient(135deg,#ffe3dc,#fff3d6)}
+.knowledgeHero.portion{background:linear-gradient(135deg,#e9f7df,#e8f5fd)}
+.knowledgeHero .heroEmoji{font-size:38px;margin-bottom:6px}.knowledgeHero h2{font-size:22px;margin-bottom:6px}.knowledgeHero p{font-size:13.5px;line-height:1.7;color:#685946}
+.foodNavGrid{display:grid;gap:12px}
+.foodNavCard{border:none;text-align:left;font-family:inherit;color:var(--ink);background:#fff;border-radius:22px;padding:16px;box-shadow:var(--shadow);border:2px solid rgba(74,59,42,.08);cursor:pointer;transition:transform .15s}
+.foodNavCard .row{display:flex;gap:12px;align-items:center}.foodNavCard .ic{width:50px;height:50px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:27px;flex-shrink:0}.foodNavCard .ic.red{background:#ffe7e0}.foodNavCard .ic.green{background:#e7f7dc}
+.foodNavCard b{font-size:16px;display:block}.foodNavCard span{font-size:12.5px;color:var(--ink2);display:block;line-height:1.5;margin-top:3px}.foodNavCard .chev{margin-left:auto;font-size:22px;color:#c9bda6}
+.infoStrip{border-radius:17px;padding:12px 13px;margin-bottom:12px;font-size:12.5px;line-height:1.65;font-weight:650}
+.infoStrip.red{background:#fff0eb;border:2px solid #f5c4b6;color:#934b38}.infoStrip.green{background:#eef9e8;border:2px solid #ccebbf;color:#4d7144}.infoStrip.blue{background:#eef7ff;border:2px solid #cfe6f8;color:#4c718e}
+.poisonCall{display:block;background:linear-gradient(135deg,#ed6f55,#d9513a);color:#fff;text-decoration:none;border-radius:17px;padding:13px 15px;margin-bottom:14px;box-shadow:0 5px 0 #b73d2b;font-weight:800;font-size:14px;line-height:1.5}.poisonCall small{display:block;font-size:11px;font-weight:650;opacity:.9;margin-top:2px}
+.foodSearch{position:relative;margin-bottom:12px}.foodSearch input{width:100%;padding:12px 14px 12px 41px;border:2px solid #eadfc9;border-radius:16px;font:inherit;font-size:15px;background:#fff;color:var(--ink);outline:none}.foodSearch input:focus{border-color:var(--sun)}.foodSearch span{position:absolute;left:14px;top:12px;font-size:17px}
+.filterChips{display:flex;gap:7px;overflow:auto;padding-bottom:8px;margin-bottom:4px;scrollbar-width:none}.filterChips::-webkit-scrollbar{display:none}.filterChip{border:2px solid #eadfc9;background:#fff;color:var(--ink2);border-radius:999px;padding:6px 11px;font-family:inherit;font-size:12px;font-weight:800;white-space:nowrap;cursor:pointer}.filterChip.on{background:var(--sun);border-color:#eec25a;color:var(--ink)}
+.foodList{display:grid;gap:10px}.foodItem{background:#fff;border:2px solid rgba(74,59,42,.08);border-radius:19px;padding:14px;box-shadow:0 4px 0 rgba(74,59,42,.07)}
+.foodItemTop{display:flex;align-items:flex-start;gap:10px}.foodItemEmoji{font-size:27px;line-height:1}.foodItemMain{flex:1;min-width:0}.foodItem h3{font-size:15.5px;margin-bottom:3px}.riskTag{display:inline-block;font-size:10.5px;font-weight:800;border-radius:999px;padding:3px 8px;margin-bottom:7px}.riskTag.toxic{background:#ffe3dc;color:#a4432d}.riskTag.hazard{background:#fff0d3;color:#92671a}.riskTag.avoid{background:#eee8f8;color:#69508e}
+.foodItem p{font-size:12.5px;color:#685946;line-height:1.65}.foodItem .doNow{margin-top:8px;padding:8px 10px;background:#fff5e3;border-radius:11px;font-size:11.8px;font-weight:750;line-height:1.55;color:#855f26}
+.tinySource{font-size:10.5px!important;line-height:1.55!important;color:var(--ink2)!important;margin-top:8px!important}.tinySource a{color:#4c718e;font-weight:700;text-underline-offset:2px}
+.noFoodResult{display:none;text-align:center;color:var(--ink2);font-size:13px;padding:24px 0}
+.weightPanel{background:#fff;border:2px solid #d5ebca;border-radius:20px;padding:14px;margin-bottom:12px;box-shadow:var(--shadow)}
+.weightPanel label{display:block;font-size:13px;font-weight:800;margin-bottom:8px}.weightControl{display:flex;align-items:center;gap:9px}.weightControl input{min-width:0;flex:1;padding:11px 12px;border:2px solid #d8e9cf;border-radius:14px;font:inherit;font-size:16px;font-weight:800;color:var(--ink);outline:none}.weightControl input:focus{border-color:var(--grass)}.weightControl span{font-size:13px;color:var(--ink2);font-weight:800}.profileWeightBtn{border:none;border-radius:999px;padding:10px 12px;background:#eef7ff;color:#4c718e;font-family:inherit;font-size:11.5px;font-weight:800;cursor:pointer;white-space:nowrap}
+.treatBudget{margin-top:10px;padding:10px 12px;background:#eef9e8;border-radius:13px;font-size:12px;line-height:1.55;color:#4d7144}.treatBudget b{font-size:15px}
+.portionGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.portionCard{background:#fff;border:2px solid rgba(74,59,42,.08);border-radius:19px;padding:13px;box-shadow:0 4px 0 rgba(74,59,42,.07)}
+.portionCard .top{display:flex;align-items:center;gap:8px}.portionCard .emoji{font-size:25px}.portionCard h3{font-size:14.5px}.portionAmount{font-size:17px;font-weight:850;color:#3f8741;margin:9px 0 2px;line-height:1.25}.portionGram{font-size:10.8px;color:var(--ink2);font-weight:700}.portionPrep{font-size:11.5px;line-height:1.55;color:#685946;margin-top:7px}.portionCard .tinySource{margin-top:7px!important}
+.methodCard{background:#fff;border:2px solid rgba(74,59,42,.08);border-radius:19px;padding:14px;margin-top:12px}.methodCard h3{font-size:15px;margin-bottom:7px}.methodCard p{font-size:12px;line-height:1.7;color:#685946}
+@media(max-width:370px){.portionGrid{grid-template-columns:1fr}.profileWeightBtn{white-space:normal}.foodEntryGo{display:none}}
 </style>
 </head>
 <body>
@@ -311,7 +351,93 @@ input.txt:focus,select.txt:focus{border-color:var(--sun)}
     <button id="exploreBtn">🗺 小狗没去过的地方</button>
     <div class="mini" id="syncLine">☁️ 未开启云同步</div>
   </div>
+
+  <div class="card foodEntry" id="foodEntry" role="button" tabindex="0" aria-label="打开小狗的饮食注意">
+    <h2>🥣 小狗的饮食注意</h2>
+    <div class="foodEntryTop">
+      <div class="foodEntryIcon">🍓</div>
+      <div class="foodEntryText"><b>什么不能吃？蔬果能吃多少？</b><span>禁食清单与按体重计算的每日蔬果份量，都整理在这里</span></div>
+      <div class="foodEntryGo">›</div>
+    </div>
+  </div>
 </div>
+
+<section class="knowledgePage" id="foodHub" aria-hidden="true">
+  <div class="knowledgeInner">
+    <div class="knowledgeHead">
+      <button class="knowledgeBack" data-food-close aria-label="返回主页">‹</button>
+      <div class="knowledgeTitle"><b>小狗的饮食注意</b><span>先判断能不能吃，再看能吃多少</span></div>
+    </div>
+    <div class="knowledgeHero food">
+      <div class="heroEmoji">🥣🐶</div>
+      <h2>把“想吃”变成“吃得安心”</h2>
+      <p>人类餐桌上的食物并不都适合小狗。这里把真正危险的食物、容易造成梗阻的食物，以及常见蔬果的保守份量分开说明。</p>
+    </div>
+    <div class="foodNavGrid">
+      <button class="foodNavCard" data-food-open="foodAvoidPage">
+        <span class="row"><span class="ic red">🚫</span><span><b>小狗禁食清单</b><span>巧克力、葡萄、木糖醇、葱蒜、骨头等常见风险</span></span><span class="chev">›</span></span>
+      </button>
+      <button class="foodNavCard" data-food-open="foodLimitPage">
+        <span class="row"><span class="ic green">🫐</span><span><b>小狗蔬果食用的每日上限</b><span>读取档案体重，换算蓝莓、草莓、苹果等保守份量</span></span><span class="chev">›</span></span>
+      </button>
+    </div>
+    <div class="infoStrip blue" style="margin-top:14px">📚 内容依据美国与澳洲兽医机构、毒物中心和同行评审指南整理。每条建议下方都附有可打开的原始信源。</div>
+  </div>
+</section>
+
+<section class="knowledgePage" id="foodAvoidPage" aria-hidden="true">
+  <div class="knowledgeInner">
+    <div class="knowledgeHead">
+      <button class="knowledgeBack" data-food-back="foodHub" aria-label="返回饮食注意">‹</button>
+      <div class="knowledgeTitle"><b>小狗禁食清单</b><span>搜索食物名，快速判断风险</span></div>
+    </div>
+    <div class="knowledgeHero danger">
+      <div class="heroEmoji">🚫🍫</div>
+      <h2>不确定时，先别喂</h2>
+      <p>“禁食”既包括会中毒的食物，也包括常造成窒息、肠道梗阻或急性胰腺炎的食物。误食后的风险与体重、剂量、时间和个体疾病有关。</p>
+    </div>
+    <a class="poisonCall" href="tel:1300869738">☎️ 澳洲 Animal Poisons Helpline：1300 869 738<small>怀疑误食时立即联系兽医或毒物热线；不要自行催吐，也不要等症状出现。</small></a>
+    <div class="foodSearch"><span>🔎</span><input id="foodSearchInput" type="search" placeholder="搜索：巧克力、葡萄、骨头……" autocomplete="off"></div>
+    <div class="filterChips" id="foodFilters" aria-label="禁食清单筛选">
+      <button class="filterChip on" data-food-filter="all">全部</button>
+      <button class="filterChip" data-food-filter="toxic">明确毒性</button>
+      <button class="filterChip" data-food-filter="hazard">梗阻／损伤</button>
+      <button class="filterChip" data-food-filter="avoid">不建议主动喂</button>
+    </div>
+    <div class="foodList" id="forbiddenFoodList"></div>
+    <div class="noFoodResult" id="noFoodResult">没有找到这个关键词。若狗狗已经误食不明物，请直接联系兽医或毒物热线。</div>
+  </div>
+</section>
+
+<section class="knowledgePage" id="foodLimitPage" aria-hidden="true">
+  <div class="knowledgeInner">
+    <div class="knowledgeHead">
+      <button class="knowledgeBack" data-food-back="foodHub" aria-label="返回饮食注意">‹</button>
+      <div class="knowledgeTitle"><b>蔬果食用的每日上限</b><span>按体重给出保守的单日份量</span></div>
+    </div>
+    <div class="knowledgeHero portion">
+      <div class="heroEmoji">🫐🥕</div>
+      <h2>蔬果也是零食，不是主食</h2>
+      <p>以下数字是健康小狗“当天只吃这一种蔬果零食”时的保守建议上限；若当天还有肉干、磨牙棒或餐桌食物，要一起计入零食额度。</p>
+    </div>
+    <div class="infoStrip green">🌱 第一次只给建议量的 ¼，切成适合吞咽的小块并观察 24 小时。腹泻、呕吐、发痒就停止；幼犬、肥胖、糖尿病、肾病、胰腺炎或处方粮小狗请先问兽医。</div>
+    <div class="weightPanel">
+      <label for="foodWeight">小狗现在的体重</label>
+      <div class="weightControl">
+        <input id="foodWeight" type="number" min="1" max="80" step="0.1" inputmode="decimal" value="10" aria-describedby="foodBudget">
+        <span>kg</span>
+        <button class="profileWeightBtn" id="useProfileWeight">用档案体重</button>
+      </div>
+      <div class="treatBudget" id="foodBudget"></div>
+    </div>
+    <div class="portionGrid" id="portionGrid"></div>
+    <div class="methodCard">
+      <h3>这些“上限”怎么来的？</h3>
+      <p>UC Davis 与 AAHA/WSAVA 建议：完整均衡主食应提供至少 90% 的每日热量，全部零食合计不超过 10%。本页以 UC Davis 公布的食物克重与热量为基准，按体重进行保守缩放，并用较低的 10% 静息能量预算作校验。它是便于日常执行的份量指南，不是毒性阈值，也不替代兽医为个体制定的饮食方案。</p>
+      <p class="tinySource">方法来源：<a href="https://healthtopics.vetmed.ucdavis.edu/health-topics/canine/treat-guidelines-dogs" target="_blank" rel="noopener">UC Davis 兽医营养服务</a> · <a href="https://www.aaha.org/resources/2021-aaha-nutrition-and-weight-management-guidelines/prevention-of-obesity/0/" target="_blank" rel="noopener">AAHA 2021 营养指南</a> · <a href="https://wsava.org/wp-content/uploads/2020/01/Frequently-Asked-Questions-and-Myths.pdf" target="_blank" rel="noopener">WSAVA 营养 FAQ</a> · <a href="https://fdc.nal.usda.gov/" target="_blank" rel="noopener">USDA FoodData Central</a></p>
+    </div>
+  </div>
+</section>
 
 <div class="modal" id="profileModal"><div class="sheet">
   <h3>🐶 狗狗小档案 <button class="x" data-close>✕</button></h3>
@@ -1669,7 +1795,118 @@ $("weightList").onclick=e=>{
   localStorage.setItem(PKEY,JSON.stringify(p)); renderWeights(); scheduleSync();
 };
 
-/* ================= 10. history diary ================= */
+/* ================= 10. food safety guide ================= */
+const FOOD_LINKS={
+  rspca:["RSPCA Australia","https://kb.rspca.org.au/categories/companion-animals/dogs/caring-for-my-dog/what-should-i-feed-my-dog"],
+  aspca:["ASPCA Animal Poison Control","https://www.aspca.org/pet-care/aspca-poison-control/people-foods-avoid-feeding-your-pets"],
+  fdaXylitol:["美国 FDA 木糖醇警示","https://www.fda.gov/animal-veterinary/animal-health-literacy/paws-xylitol-toxic-dogs"],
+  merckChocolate:["Merck Veterinary Manual","https://www.merckvetmanual.com/toxicology/food-hazards/chocolate-toxicosis-in-animals"],
+  avma:["美国 AVMA 家居风险指南","https://www.avma.org/resources-tools/pet-owners/petcare/household-hazards"],
+  vic:["Animal Welfare Victoria","https://agriculture.vic.gov.au/livestock-and-animals/animal-welfare-victoria/dogs/health/common-dog-poisons"],
+  poisonAu:["Australia Animal Poisons Helpline","https://www.animalpoisons.com.au/"],
+  ucDavis:["UC Davis 兽医营养服务","https://healthtopics.vetmed.ucdavis.edu/health-topics/canine/treat-guidelines-dogs"],
+  aaha:["AAHA 2021 营养指南","https://www.aaha.org/resources/2021-aaha-nutrition-and-weight-management-guidelines/prevention-of-obesity/0/"],
+  usda:["USDA FoodData Central","https://fdc.nal.usda.gov/"],
+  akcBlueberry:["AKC 蓝莓喂食指南","https://www.akc.org/expert-advice/health/can-dogs-eat-blueberries/"],
+  akcStrawberry:["AKC 草莓喂食指南","https://www.akc.org/expert-advice/nutrition/can-dogs-eat-strawberries/"],
+  vcaProduce:["VCA 兽医营养食物表","https://vcacanada.com/know-your-pet/pet-health-articles/vegetarian-diets-for-dogs"],
+  merckSafe:["Merck Animal Health 饮食指南","https://www.merck-animal-health-usa.com/pet-owners/food/dangerous-foods/what-you-should-and-shouldnt-feed-your-dog/"],
+  petmd:["PetMD 兽医审阅指南","https://www.petmd.com/dog/nutrition/what-can-dogs-not-eat"]
+};
+const FORBIDDEN_FOODS=[
+  {emoji:"🍫",name:"巧克力、可可、咖啡因",aliases:"黑巧克力 烘焙巧克力 可可粉 咖啡 茶 能量饮料 caffeine",risk:"toxic",text:"可可碱与咖啡因会影响心脏和中枢神经；颜色越深、可可含量越高，通常风险越大。不要用“只吃了一点”自行判断安全。",action:"误食后保留包装，记录种类、可可比例、重量和时间，立即联系兽医。",sources:["merckChocolate","rspca"]},
+  {emoji:"🍬",name:"木糖醇／Xylitol",aliases:"代糖 无糖口香糖 糖果 牙膏 漱口水 花生酱 birch sugar wood sugar",risk:"toxic",text:"常见于无糖口香糖、糖果、烘焙品、部分花生酱、牙膏和药品。犬只可出现急性低血糖、抽搐和肝损伤。",action:"属于急症；不要等症状出现，立即致电兽医或毒物热线。",sources:["fdaXylitol","aspca"]},
+  {emoji:"🍇",name:"葡萄、葡萄干与 sultanas",aliases:"提子 葡萄干 葡萄面包 圣诞蛋糕 currants raisins",risk:"toxic",text:"可能造成急性肾损伤，个体敏感性与果实酒石酸含量差异很大，因此没有可在家使用的“安全颗数”。",action:"哪怕数量看起来不多也应立即咨询兽医，并告知狗狗体重和估计数量。",sources:["aspca","rspca"]},
+  {emoji:"🧅",name:"洋葱、蒜、韭葱与细香葱",aliases:"葱粉 蒜粉 onion garlic leek chive 调味料 高汤 酱汁",risk:"toxic",text:"葱属植物生熟、脱水或粉末形态都可能损伤红细胞并导致贫血；酱汁、汤粉和婴儿食品也可能含有。",action:"不要喂含葱蒜的剩菜；误食后记录配料与数量并联系兽医。",sources:["rspca","aspca"]},
+  {emoji:"🍺",name:"酒精与含酒精食物",aliases:"啤酒 葡萄酒 烈酒 酒心巧克力 发酵 alcohol ethanol",risk:"toxic",text:"酒精可迅速吸收，引起呕吐、步态不稳、呼吸异常、昏迷，严重时可致命。含酒精甜点也不安全。",action:"立即联系兽医；不要自行喂水、牛奶或催吐。",sources:["aspca","avma"]},
+  {emoji:"🥖",name:"未烘烤的酵母面团",aliases:"生面团 yeast dough bread dough 发面",risk:"toxic",text:"面团可在胃内继续膨胀，造成疼痛、胃胀甚至扭转；发酵同时会产生酒精。",action:"这是需要尽快评估的急症，立即联系兽医或毒物热线。",sources:["aspca","rspca"]},
+  {emoji:"🥜",name:"澳洲坚果／Macadamia",aliases:"夏威夷果 昆士兰果 坚果曲奇 macadamia nut",risk:"toxic",text:"可引起后肢无力、呕吐、震颤、体温升高和步态不稳；混合甜点还可能同时含巧克力或木糖醇。",action:"保留包装并联系兽医，尤其要说明是否还有巧克力、葡萄干或代糖。",sources:["aspca","rspca"]},
+  {emoji:"🍄",name:"野生蘑菇与不明菌类",aliases:"蘑菇 菌子 mushroom fungi 草地蘑菇",risk:"toxic",text:"野外菌类很难仅凭外观可靠鉴定，部分可造成严重肝脏或神经系统中毒。最安全的做法是不让狗狗采食。",action:"拍下原地照片并安全留取样本，立即联系兽医；不要等待症状。",sources:["poisonAu","rspca"]},
+  {emoji:"🦴",name:"熟骨头与易碎骨头",aliases:"鸡骨 鱼骨 排骨 烤骨 cooked bone bone",risk:"hazard",text:"加热后的骨头更容易裂成尖片，可造成卡喉、牙齿折裂、食道或肠道损伤与梗阻。",action:"不要自行诱导呕吐；若吞下、干呕、流口水、腹痛或排便困难，应尽快就医。",sources:["rspca","aspca"]},
+  {emoji:"🌽",name:"玉米芯、果核与大块果籽",aliases:"桃核 李子核 芒果核 牛油果核 苹果核 corn cob pit stone seed",risk:"hazard",text:"这些物品可能完整吞下并堵塞胃肠道；部分核仁被咬碎后还可能释放有毒成分。",action:"吞下后即使仍能吃喝也应联系兽医，梗阻症状可能延迟出现。",sources:["rspca","avma"]},
+  {emoji:"🗑️",name:"发霉食物、腐败物与堆肥",aliases:"垃圾 厨余 compost mould mold spoiled food",risk:"toxic",text:"霉菌毒素可能引起剧烈震颤、抽搐和高热；腐败食物也可能带来细菌与其他毒物暴露。",action:"阻止继续进食，保留样本或照片并立即联系兽医。",sources:["rspca","poisonAu"]},
+  {emoji:"🍗",name:"高脂剩菜、油脂与肥肉",aliases:"培根 肉皮 炸物 黄油 烧烤油 fatty food fat trimmings",risk:"avoid",text:"大量油脂可引发胃肠不适，部分犬只会发生疼痛且严重的胰腺炎。调味剩菜还常含葱蒜和盐。",action:"不要拿油腻剩菜当奖励；出现反复呕吐、腹痛或祈祷姿势应尽快就医。",sources:["aspca","rspca"]},
+  {emoji:"🧂",name:"高盐食物与浓缩汤汁",aliases:"薯片 腌肉 火腿 肉汁 海水 salt salty brine",risk:"avoid",text:"过量盐分可导致强烈口渴、呕吐、震颤、抽搐和电解质异常；小体型犬更容易因少量高盐食品超量。",action:"不要用盐水催吐；疑似大量摄入时联系兽医。",sources:["aspca","avma"]},
+  {emoji:"🥩",name:"生肉、生蛋与未杀菌乳制品",aliases:"raw meat raw egg raw milk 生食 沙门氏菌 大肠杆菌",risk:"avoid",text:"可能携带 Salmonella、E. coli 等病原，既影响狗狗，也会经环境和粪便增加家庭成员暴露。",action:"选择彻底煮熟、无骨、无调味的食物；长期自制饮食应由兽医营养师配方。",sources:["aspca","rspca"]},
+  {emoji:"🥑",name:"牛油果与椰子类产品",aliases:"avocado coconut 椰子油 牛油果核",risk:"avoid",text:"牛油果果核会造成梗阻，果皮、叶片等并不适合犬只；果肉与椰子制品脂肪较高，容易引起胃肠不适。",action:"不建议主动喂；若吞下果核或出现持续呕吐、腹痛，应尽快就医。",sources:["aspca","rspca"]}
+];
+const RISK_LABELS={toxic:"明确毒性",hazard:"梗阻／损伤风险",avoid:"不建议主动喂"};
+function sourceLinks(keys){
+  return keys.map(k=>`<a href="${FOOD_LINKS[k][1]}" target="_blank" rel="noopener">${FOOD_LINKS[k][0]}</a>`).join(" · ");
+}
+function renderForbiddenFoods(){
+  const q=($("foodSearchInput").value||"").trim().toLowerCase(), active=$("foodFilters").querySelector(".on")?.dataset.foodFilter||"all";
+  const found=FORBIDDEN_FOODS.filter(f=>(active==="all"||f.risk===active) && (!q||`${f.name} ${f.aliases}`.toLowerCase().includes(q)));
+  $("forbiddenFoodList").innerHTML=found.map(f=>`<article class="foodItem">
+    <div class="foodItemTop"><div class="foodItemEmoji">${f.emoji}</div><div class="foodItemMain"><h3>${f.name}</h3><span class="riskTag ${f.risk}">${RISK_LABELS[f.risk]}</span></div></div>
+    <p>${f.text}</p><div class="doNow">误食怎么办：${f.action}</div><p class="tinySource">来源：${sourceLinks(f.sources)}</p>
+  </article>`).join("");
+  $("noFoodResult").style.display=found.length?"none":"block";
+}
+
+const PORTION_FOODS=[
+  {emoji:"🫐",name:"蓝莓",base:20,unit:1.5,unitName:"颗",prep:"洗净后整颗或压扁；小型犬和吞咽快的小狗建议切半。",sources:["vcaProduce","akcBlueberry"]},
+  {emoji:"🍓",name:"草莓",base:24,unit:12,unitName:"颗中等大小",prep:"去蒂、洗净、切小块；不要喂糖浆罐头、果酱或加糖制品。",sources:["akcStrawberry","ucDavis"]},
+  {emoji:"🍎",name:"苹果",base:31,unit:8,unitName:"小块",prep:"去核、去籽后切薄片或小块；不要让狗狗啃整颗果核。",sources:["ucDavis","merckSafe"]},
+  {emoji:"🍌",name:"香蕉",base:14,unit:7,unitName:"薄片",prep:"去皮后切薄片；糖分与热量相对较高，所以份量比多数水果小。",sources:["ucDavis","merckSafe"]},
+  {emoji:"🍉",name:"西瓜",base:76,unit:20,unitName:"小块",prep:"必须去籽、去皮，只给果肉；瓜皮可能造成胃肠不适或梗阻。",sources:["ucDavis","merckSafe"]},
+  {emoji:"🥕",name:"胡萝卜",base:25,unit:10,unitName:"小段",prep:"洗净切成适口小段；牙口弱或吞咽快的小狗可蒸软。",sources:["ucDavis","aaha"]},
+  {emoji:"🫛",name:"四季豆",base:31,unit:6,unitName:"根",prep:"选择原味、新鲜或熟制品；不加盐、黄油、蒜或洋葱。",sources:["ucDavis","aaha"]},
+  {emoji:"🥒",name:"黄瓜",base:50,unit:10,unitName:"薄片",prep:"洗净切薄片或小块；不要搭配蘸酱、盐或调味料。",sources:["merckSafe","usda"]},
+  {emoji:"🎃",name:"南瓜泥",base:15,unit:15,unitName:"汤匙",prep:"只用原味熟南瓜或 100% 南瓜泥，不是含糖、香料的派馅。",sources:["merckSafe","petmd"]},
+  {emoji:"🥒",name:"西葫芦",base:45,unit:15,unitName:"小块",prep:"原味生吃或蒸熟均可，切小块；不加油、盐与葱蒜。",sources:["ucDavis","merckSafe"]}
+];
+function prettyCount(n){
+  if(n<.38) return "¼"; if(n<.75) return "½"; if(n<1.25) return "1";
+  return String(Math.max(1,Math.round(n)));
+}
+function profileWeight(){
+  const rs=weightRecords(); return rs.length ? +rs[rs.length-1].kg : null;
+}
+function renderPortions(){
+  let kg=+$("foodWeight").value;
+  kg=Math.min(80,Math.max(1,Number.isFinite(kg)?kg:10));
+  const factor=Math.min(2.5,Math.max(.25,Math.pow(kg/10,.75))), budget=7*Math.pow(kg,.75);
+  $("foodBudget").innerHTML=`页面采用的保守零食校验额度约 <b>${Math.round(budget)} kcal／天</b>。这是所有零食的总额度，不是每种食物各有一份。`;
+  $("portionGrid").innerHTML=PORTION_FOODS.map(f=>{
+    const grams=Math.max(2,Math.round(f.base*factor)), count=prettyCount(grams/f.unit);
+    return `<article class="portionCard"><div class="top"><span class="emoji">${f.emoji}</span><h3>${f.name}</h3></div>
+      <div class="portionAmount">≤ ${grams} 克／天</div><div class="portionGram">约 ${count} ${f.unitName}</div>
+      <div class="portionPrep">${f.prep}</div><p class="tinySource">来源：${sourceLinks(f.sources)}</p></article>`;
+  }).join("");
+}
+function showFoodPage(id){
+  ["foodHub","foodAvoidPage","foodLimitPage"].forEach(pid=>{ const p=$(pid), open=pid===id; p.classList.toggle("open",open); p.setAttribute("aria-hidden",open?"false":"true"); if(open) p.scrollTop=0; });
+  document.body.style.overflow="hidden";
+  if(id==="foodAvoidPage") renderForbiddenFoods();
+  if(id==="foodLimitPage"){
+    const w=profileWeight(); if(w) $("foodWeight").value=w;
+    renderPortions();
+  }
+}
+function closeFoodPages(){
+  ["foodHub","foodAvoidPage","foodLimitPage"].forEach(pid=>{ $(pid).classList.remove("open"); $(pid).setAttribute("aria-hidden","true"); });
+  document.body.style.overflow="";
+}
+$("foodEntry").onclick=()=>showFoodPage("foodHub");
+$("foodEntry").onkeydown=e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); showFoodPage("foodHub"); } };
+document.querySelectorAll("[data-food-open]").forEach(b=>b.onclick=()=>showFoodPage(b.dataset.foodOpen));
+document.querySelectorAll("[data-food-back]").forEach(b=>b.onclick=()=>showFoodPage(b.dataset.foodBack));
+document.querySelectorAll("[data-food-close]").forEach(b=>b.onclick=closeFoodPages);
+$("foodSearchInput").addEventListener("input",renderForbiddenFoods);
+$("foodFilters").addEventListener("click",e=>{
+  const b=e.target.closest("[data-food-filter]"); if(!b) return;
+  $("foodFilters").querySelectorAll(".filterChip").forEach(x=>x.classList.toggle("on",x===b)); renderForbiddenFoods();
+});
+$("foodWeight").addEventListener("input",renderPortions);
+$("useProfileWeight").onclick=()=>{
+  const w=profileWeight();
+  if(!w) return toast("⚖️","档案里还没有体重记录，可以先手动填写","warn");
+  $("foodWeight").value=w; renderPortions(); toast("🐶",`已按 ${w.toFixed(1)} kg 重新计算`);
+};
+document.addEventListener("keydown",e=>{ if(e.key==="Escape" && document.querySelector(".knowledgePage.open")) closeFoodPages(); });
+
+/* ================= 11. history diary ================= */
 const DKEY = "lgb_deleted_v1";
 function loadDeleted(){
   try{ return JSON.parse(localStorage.getItem(DKEY)) || []; }catch(e){ return []; }
