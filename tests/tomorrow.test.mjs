@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { normalizeTomorrow, tomorrowCodeToWmo } from "../functions/_lib/tomorrow.mjs";
+import { normalizeBom } from "../functions/_lib/bom.mjs";
 
 test("Tomorrow.io condition codes map to the existing UI", () => {
   assert.equal(tomorrowCodeToWmo(1000), 0);
@@ -42,4 +43,16 @@ test("Tomorrow.io minute history and current intensity are preserved", () => {
   assert.equal(out.hourly.soil_moisture_0_to_1cm[0], .33);
   assert.equal(out.hourly.wind_speed_10m[0], 28.8);
   assert.equal(out.rain_observation.samples[0].intensity, .4);
+});
+
+test("BOM Parramatta North observation is normalized as a local cross-check", () => {
+  const out = normalizeBom({observations:{data:[{
+    local_date_time_full:"20261210090000",
+    rain_trace:"0.2"
+  }]}});
+  assert.equal(out.kind, "bom-station");
+  assert.equal(out.station_id, "066124");
+  assert.equal(out.station, "Parramatta North (Masons Drive)");
+  assert.equal(out.rain_since_9am, .2);
+  assert.equal(out.rain_since_9am_wet, true);
 });

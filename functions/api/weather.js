@@ -1,4 +1,5 @@
 import { normalizeTomorrow } from "../_lib/tomorrow.mjs";
+import { BOM_PARRAMATTA_URL, normalizeBom } from "../_lib/bom.mjs";
 
 const json = (body, status = 200) => new Response(JSON.stringify(body), {
   status,
@@ -40,6 +41,15 @@ async function fetchBaseWeather(lat, lon) {
   return d;
 }
 
+async function fetchBomObservation() {
+  const r = await fetch(BOM_PARRAMATTA_URL, {
+    cf: { cacheTtl: 600, cacheEverything: true },
+    headers: { "User-Agent": "liugouba-weather/1.0" }
+  });
+  if (!r.ok) throw new Error(`bom_${r.status}`);
+  return normalizeBom(await r.json());
+}
+
 async function fetchTomorrow(lat, lon, timezone, key, supplement) {
   const now = Date.now();
   const u = new URL("https://api.tomorrow.io/v4/timelines");
@@ -67,7 +77,11 @@ export async function onRequestGet({ request, env }) {
   }
 
   try {
-    const base = await fetchBaseWeather(lat, lon);
+    const [base, bom] = await Promise.all([
+      fetchBaseWeather(lat, lon),
+      fetchBomObservation().catch(() => null)
+    ]);
+    if (bom) base.bom_observation = bom;
     if (!env.TOMORROW_API_KEY) return json(base);
     try {
       return json(await fetchTomorrow(lat, lon, timezone, env.TOMORROW_API_KEY, base));

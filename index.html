@@ -990,7 +990,10 @@ function renderWeather(d){
   const radarCredit = radarUsable
     ? `<br><a class="wxSource" href="https://www.rainviewer.com/" target="_blank" rel="noopener">雷达数据由 RainViewer 提供</a>`
     : "";
-  $("wxDesc").innerHTML = `${desc}<br>💧湿度 ${c.relative_humidity_2m}% · 🍃 ${Math.round(c.wind_speed_10m)}${gustTxt} km/h<br>📍${updated} 更新${radarTime} · 天气仅供散步参考${radarCredit}`;
+  const bom = d.bom_observation || {};
+  const bomRain = Number.isFinite(+bom.rain_since_9am) ? (+bom.rain_since_9am).toFixed(1) : null;
+  const bomCredit = bomRain === null ? "" : `<br><span class="wxSource">BOM Parramatta North：9点以来 ${bomRain} mm</span>`;
+  $("wxDesc").innerHTML = `${desc}<br>💧湿度 ${c.relative_humidity_2m}% · 🍃 ${Math.round(c.wind_speed_10m)}${gustTxt} km/h<br>📍${updated} 更新${radarTime} · 天气仅供散步参考${radarCredit}${bomCredit}`;
 
   // rain status chips
   const chips = [];
